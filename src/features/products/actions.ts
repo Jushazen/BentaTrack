@@ -382,6 +382,16 @@ async function setArchived(
         const state = archive ? "already archived" : "not archived";
         throw new Refusal(fail("CONFLICT", `${before.name} is ${state}.`));
       }
+      // Only a product with nothing left on the shelf can be archived (FR-004). Restoring has no
+      // such rule: refunds may return units to an archived product (FR-039).
+      if (archive && before.stockQuantity > 0) {
+        throw new Refusal(
+          fail(
+            "CONFLICT",
+            `${before.name} still has ${before.stockQuantity} in stock. Only products with 0 in stock can be archived. Sell the remaining units or set stock to 0 by editing, then archive it.`,
+          ),
+        );
+      }
       await tx.product.update({ where: { id }, data: { archivedAt: archive ? new Date() : null } });
       await recordInventoryChange(tx, {
         productId: id,

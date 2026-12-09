@@ -109,7 +109,11 @@ export function ProductDetailView({ role, product }: { role: Role; product: Prod
               (product.archived ? (
                 <RestoreProductButton id={product.id} name={product.name} />
               ) : (
-                <ArchiveProductButton id={product.id} name={product.name} />
+                <ArchiveProductButton
+                  id={product.id}
+                  name={product.name}
+                  stockQuantity={product.stockQuantity}
+                />
               ))}
           </div>
         </div>

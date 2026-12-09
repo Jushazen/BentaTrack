@@ -1,3 +1,4 @@
+
 "use client";
 
 // Live product search box (FR-026–028). Type a name or code to see matches; Enter on a typed or

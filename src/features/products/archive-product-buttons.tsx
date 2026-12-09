@@ -1,10 +1,13 @@
 "use client";
 
 // FR-004, H1: the owner archives a discontinued product and restores it later. Nothing is deleted:
-// stock, photo, sales, and history stay, which the confirmation says. Saved through the outbox, so
-// it works offline too (leaf 9.4).
+// photo, sales, and history stay, which the confirmation says. Only a product with 0 in stock can
+// be archived; with stock left, the button is greyed out and says why (the server refuses too).
+// Saved through the outbox, so it works offline too (leaf 9.4).
 import { Archive, ArchiveRestore } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useId } from "react";
+import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { useResultAction } from "@/components/ui/use-result-action";
 import { runCommand } from "@/lib/offline/sync";
@@ -16,14 +19,38 @@ function command(id: string) {
   return { id, commandId: crypto.randomUUID(), occurredAt: new Date().toISOString() };
 }
 
-export function ArchiveProductButton({ id, name }: { id: string; name: string }) {
+export function ArchiveProductButton({
+  id,
+  name,
+  stockQuantity,
+}: {
+  id: string;
+  name: string;
+  stockQuantity: number;
+}) {
   const router = useRouter();
   const { pending, run } = useResultAction();
+  const reasonId = useId();
+
+  if (stockQuantity > 0) {
+    return (
+      <div className="flex max-w-sm flex-col gap-1">
+        <Button variant="danger" icon={Archive} disabled aria-describedby={reasonId}>
+          Archive product
+        </Button>
+        <p id={reasonId} className="text-muted text-sm">
+          Only products with 0 in stock can be archived. This one has {stockQuantity}. Sell the
+          remaining units or set stock to 0 by editing.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <ConfirmButton
       icon={Archive}
       label="Archive product"
-      question={`Archive ${name}? Only do this if it's discontinued. It can't be sold until you restore it; its stock and history are kept.`}
+      question={`Archive ${name}? Only do this if it's discontinued. It can't be sold until you restore it; its history is kept.`}
       confirmLabel="Yes, archive"
       pending={pending}
       onConfirm={() =>

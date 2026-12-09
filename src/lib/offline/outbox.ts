@@ -323,7 +323,11 @@ function needs(kind: CommandKind, input: CommandInputs[CommandKind]): string[] {
       // The stock check compares with the count the device showed, pending sales included.
       return [`product:${edit.id}`, `stock:${edit.id}`, ...product(edit.fields)];
     }
-    case "PRODUCT_ARCHIVE":
+    case "PRODUCT_ARCHIVE": {
+      // Archiving needs 0 in stock (FR-004): sales and restocks of it made here go first.
+      const archiveId = (input as ProductIdCommand).id;
+      return [`product:${archiveId}`, `stock:${archiveId}`];
+    }
     case "PRODUCT_RESTORE":
       return [`product:${(input as ProductIdCommand).id}`];
     case "CATEGORY_CREATE":
